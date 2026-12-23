@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A little Christmas surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;overflow-x:hidden;
+  font-family:Fredoka,sans-serif;text-align:center;color:#5b1f45;
+  background:linear-gradient(#2d2463,#8a4a8f 60%,#f3a6c0)}
+main{width:min(380px,100%);background:#fff6fa;border-radius:200px 200px 28px 28px;
+  padding:64px 24px 32px;border:6px solid #f7b9cf;position:relative;z-index:1}
+h1{font:400 2.1rem/1.4 Pacifico,cursive;color:#c2255c;margin-bottom:12px;overflow-wrap:anywhere}
+p{font-size:1.1rem;line-height:1.5;margin:12px 0}
+input,button{font:600 1.05rem Fredoka,sans-serif;border-radius:99px;padding:12px 20px}
+input{width:100%;border:2px solid #f7b9cf;text-align:center;margin-bottom:10px}
+button{border:0;background:#c2255c;color:#fff;cursor:pointer}
+button:focus-visible,input:focus{outline:3px solid #2d8a6e}
+.gift{font-size:7rem;background:none;padding:0;animation:wiggle 1.6s infinite}
+@keyframes wiggle{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-10deg)}88%{transform:rotate(10deg)}}
+.pop{animation:pop .5s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+[hidden]{display:none}
+.fx{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}.gift,.pop{animation:none}}
+</style>
+</head>
+<body>
+
+<main>
+  <section id="start">
+    <h1>Psst… Santa left you something</h1>
+    <p>What’s your name, lovely?</p>
+    <input id="name" placeholder="Type your name" maxlength="30" aria-label="Your name">
+    <button onclick="showGift()">Find my gift</button>
+  </section>
+
+  <section id="box" hidden>
+    <h1>Tap to open!</h1>
+    <button class="gift" onclick="openGift()" aria-label="Open the gift">🎁</button>
+  </section>
+
+  <section id="card" hidden>
+    <h1 id="hello"></h1>
+    <div style="font-size:4.5rem">🎄👯‍♀️✨</div>
+    <p>You’re the sparkle on my tree and the marshmallow in my hot chocolate. I’m so lucky to have a friend like you.</p>
+    <p id="wish" aria-live="polite">Tap below for your Christmas wishes 💌</p>
+    <button onclick="nextWish()">Give me a wish</button>
+  </section>
+</main>
+
+<script>
+// ✏️ Change these to your own messages
+const wishes = [
+  "May your year be full of good hair days 💁‍♀️",
+  "I wish you endless cake with zero guilt 🍰",
+  "May every text you’re waiting for arrive 📱",
+  "More girls’ nights, more giggles 💕",
+  "May your dreams say yes to you this year 🌟",
+  "You deserve all the soft, happy things 🧸"
+];
+const $ = id => document.getElementById(id);
+let i = 0;
+
+function showGift(){
+  $("start").hidden = true;
+  $("box").hidden = false;
+  $("box").className = "pop";
+}
+function openGift(){
+  const name = $("name").value.trim() || "gorgeous";
+  $("hello").textContent = "Merry Christmas, " + name + "!";
+  $("box").hidden = true;
+  $("card").hidden = false;
+  $("card").className = "pop";
+  for(let n = 0; n < 40; n++) drop(["🎀","💖","⭐","🍬"], Math.random()*1.5);
+}
+function nextWish(){
+  $("wish").textContent = wishes[i++ % wishes.length];
+  for(let n = 0; n < 8; n++) drop(["💖"], Math.random()*.5);
+}
+function drop(icons, delay){
+  const e = document.createElement("span");
+  e.className = "fx";
+  e.textContent = icons[Math.floor(Math.random()*icons.length)];
+  e.style.left = Math.random()*95 + "vw";
+  e.style.fontSize = 12 + Math.random()*18 + "px";
+  e.style.animationDuration = 3 + Math.random()*4 + "s";
+  e.style.animationDelay = delay + "s";
+  e.onanimationend = () => e.remove();
+  document.body.appendChild(e);
+}
+$("name").addEventListener("keydown", e => { if(e.key === "Enter") showGift(); });
+setInterval(() => drop(["❄️"], 0), 350);
+</script>
+</body>
+</html>
